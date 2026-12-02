@@ -187,7 +187,12 @@ class DictDataFrame(
         schema: Mapping[str, IntoDType | None] | None,
     ) -> Self:
         names = list(schema) if schema else list(data)
-        native: DictFrame = {name: list(data[name]) if data else [] for name in names}
+        columns = (data[name] if data else [] for name in names)
+        # Share lists rather than copy them, as no operation mutates a column in place.
+        native: DictFrame = {
+            name: column if isinstance(column, list) else list(column)
+            for name, column in zip(names, columns, strict=True)
+        }
         result = cls(native, version=context._version)
         if schema:
             casts = {name: dtype for name, dtype in schema.items() if dtype is not None}

@@ -53,6 +53,17 @@ def test_from_dict_schema() -> None:
     assert_pizzlies_frame(df, {"a": [1.0, 2.0]})
 
 
+def test_from_dict_shares_lists() -> None:
+    data = {"a": [3, 1, 2], "b": (4, 5, 6)}
+    a = data["a"]
+    df = pz.from_dict(data)
+    native = df.to_native()
+    assert native["a"] is a
+    assert native["b"] == [4, 5, 6]
+    df.sort("a").with_columns(pz.col("a").fill_null(0)).to_native()
+    assert a == [3, 1, 2]
+
+
 def test_from_dicts() -> None:
     df = pz.from_dicts([{"a": 1, "b": "x"}, {"a": 2, "b": "y"}])
     assert_pizzlies_frame(df, {"a": [1, 2], "b": ["x", "y"]})
